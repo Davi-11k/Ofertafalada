@@ -5,6 +5,7 @@ import { NICHES } from "@/lib/oferta";
 import { Plans } from "@/components/Plans";
 import { ARTE_OFERTA_FALADA } from "@/lib/arte";
 import { NICHO_ARTES } from "@/lib/nichos-arte";
+import VslPlayer from "@/components/VslPlayer";
 
 export const dynamic = "force-dynamic";
 
@@ -67,25 +68,7 @@ export default async function Home() {
           tempo.
         </p>
 
-        {/* Espaço reservado para o vídeo VSL */}
-        <div
-          className="relative mx-auto mt-12 flex aspect-video w-full max-w-3xl flex-col items-center justify-center gap-4 overflow-hidden rounded-[28px] shadow-2xl ring-1 ring-black/10"
-          style={{ background: FOREST }}
-          aria-label="Espaço reservado para o vídeo de apresentação"
-        >
-          <span
-            className="flex h-20 w-20 items-center justify-center rounded-full shadow-lg"
-            style={{ background: LIME, color: FOREST }}
-          >
-            <Video size={36} />
-          </span>
-          <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
-            Vídeo de <em style={{ color: LIME }}>apresentação</em>
-          </p>
-          <p className="px-6 text-center font-medium" style={{ color: "#C9D8CE" }}>
-            Em breve: veja o OfertaFalada funcionando, do folheto ao vídeo narrado.
-          </p>
-        </div>
+        <VslPlayer />
 
         <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
           <Link
