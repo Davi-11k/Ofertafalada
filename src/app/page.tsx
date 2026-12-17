@@ -4,6 +4,7 @@ import { loadSettings } from "@/lib/auth";
 import { NICHES } from "@/lib/oferta";
 import { Plans } from "@/components/Plans";
 import { ARTE_OFERTA_FALADA } from "@/lib/arte";
+import { NICHO_ARTES } from "@/lib/nichos-arte";
 
 export const dynamic = "force-dynamic";
 
@@ -178,17 +179,31 @@ export default async function Home() {
         <h2 className="font-display mx-auto mt-4 max-w-2xl text-center text-4xl font-semibold leading-tight text-white sm:text-5xl">
           Do mercado à barbearia, o vídeo sai <em style={{ color: LIME }}>pronto</em>.
         </h2>
-        <p className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-2.5">
-          {NICHES.map((n) => (
-            <span
-              key={n.id}
-              className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-white/15"
-              style={{ background: "rgba(255,255,255,0.06)", color: CREAM }}
-            >
-              {n.emoji} {n.label}
-            </span>
-          ))}
-        </p>
+        <div className="nicho-carousel mt-12 overflow-hidden" aria-label="Nichos atendidos">
+          <div className="nicho-track flex w-max gap-4 pr-4">
+            {[...NICHES, ...NICHES].map((n, i) => (
+              <figure
+                key={`${n.id}-${i}`}
+                className="relative w-44 shrink-0 overflow-hidden rounded-[24px] ring-1 ring-white/15 sm:w-52"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={NICHO_ARTES[n.id]} alt={n.label} className="aspect-[4/5] w-full object-cover" loading="lazy" />
+                <figcaption
+                  className="absolute inset-x-0 bottom-0 px-4 pb-3 pt-10 text-base font-bold text-white"
+                  style={{ background: "linear-gradient(transparent, rgba(6,46,37,0.92))" }}
+                >
+                  {n.emoji} {n.label}
+                </figcaption>
+                <span
+                  className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider"
+                  style={{ background: LIME, color: FOREST }}
+                >
+                  vídeo narrado
+                </span>
+              </figure>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Planos */}

@@ -38,3 +38,7 @@ body { font-family: "Inter", system-ui, sans-serif; }
     min-height: 2.5rem;
   }
 }
+
+@keyframes nicho-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.nicho-track { animation: nicho-scroll 55s linear infinite; }
+.nicho-carousel:hover .nicho-track, .nicho-carousel:active .nicho-track { animation-play-state: paused; }
