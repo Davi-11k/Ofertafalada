@@ -1122,8 +1122,9 @@ export function Studio() {
       <main className="mx-auto max-w-6xl px-4 py-6">
         {!hasPlan ? (
           <section>
-            <h1 className="text-center font-display text-3xl">
-              Escolha um plano para criar seus vídeos
+            <p className="text-center text-5xl" aria-hidden="true">🔒</p>
+            <h1 className="mt-3 text-center font-display text-3xl">
+              Contrate um plano para usar o OfertaFalada
             </h1>
             <p className="mx-auto mt-2 max-w-2xl text-center font-semibold text-[var(--dim)]">
               Não há plano gratuito: comece pelo Teste de 24 horas (3 vídeos,
