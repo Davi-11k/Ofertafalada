@@ -50,53 +50,32 @@ export default async function Home() {
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl rounded-[36px] px-6 py-12 sm:px-12" style={{ background: LILAC }}>
-        <div className="grid items-center gap-10 md:grid-cols-2">
-          <div>
-            <Eyebrow>Para dono de comércio local</Eyebrow>
-            <h1
-              className="font-display mt-5 text-5xl font-semibold leading-[1.02] sm:text-6xl"
-              style={{ color: FOREST }}
-            >
-              Seu folheto vira vídeo <em className="font-medium" style={{ color: "#136B54" }}>narrado</em> em
-              segundos.
-            </h1>
-            <p className="mt-5 max-w-md text-lg leading-relaxed" style={{ color: "#33544A" }}>
-              Você já manda o encarte no WhatsApp dos clientes. Agora ele vira um vídeo de ofertas com locutor
-              profissional, pronto para o Status e para o Reels — sem gravar nada, sem contratar designer, sem
-              perder tempo.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/login"
-                className="flex items-center gap-2 rounded-full px-7 py-3.5 font-bold text-white"
-                style={{ background: FOREST }}
-              >
-                Quero vender mais <ArrowRight size={18} />
-              </Link>
-              <a
-                href="#como-funciona"
-                className="rounded-full border-2 px-7 py-3.5 font-bold"
-                style={{ borderColor: FOREST, color: FOREST }}
-              >
-                Ver como funciona
-              </a>
-            </div>
-            <p className="mt-6 flex items-center gap-2 text-sm font-semibold" style={{ color: "#33544A" }}>
-              <BadgeCheck size={18} style={{ color: "#136B54" }} />
-              Teste 24 horas por R$ 30 — sem marca d&apos;água, acesso completo.
-            </p>
-          </div>
-
-          {/* Arte oficial enviada pelo David */}
-          <div className="relative">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={ARTE_OFERTA_FALADA}
-              alt="Oferta Falada: envie seu folheto, a IA identifica as ofertas e gera o vídeo com locução profissional para mais de 24 nichos"
-              className="w-full rounded-[28px] shadow-2xl ring-1 ring-black/10"
-            />
-          </div>
+      <section className="mx-auto max-w-6xl overflow-hidden rounded-[36px]" style={{ background: LILAC }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={ARTE_OFERTA_FALADA}
+          alt="Oferta Falada: seu folheto vira vídeo narrado, com locutor profissional, preço falado certinho, pronto para o Status e o Reels"
+          className="block w-full"
+        />
+        <div className="flex flex-wrap items-center justify-center gap-3 px-6 pb-10 pt-2">
+          <Link
+            href="/login"
+            className="flex items-center gap-2 rounded-full px-8 py-4 text-lg font-bold text-white"
+            style={{ background: FOREST }}
+          >
+            Quero vender mais <ArrowRight size={20} />
+          </Link>
+          <a
+            href="#como-funciona"
+            className="rounded-full border-2 px-8 py-4 text-lg font-bold"
+            style={{ borderColor: FOREST, color: FOREST }}
+          >
+            Ver como funciona
+          </a>
+          <p className="flex w-full items-center justify-center gap-2 pt-2 text-sm font-semibold" style={{ color: "#33544A" }}>
+            <BadgeCheck size={18} style={{ color: "#136B54" }} />
+            Teste 24 horas por R$ 30 — sem marca d&apos;água, acesso completo.
+          </p>
         </div>
       </section>
 
