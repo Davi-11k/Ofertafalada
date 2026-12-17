@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Archivo+Black&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Archivo", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #EEF3EF;
+  --surface: #ffffff;
+  --text: #16211B;
+  --dim: #5A6B60;
+  --border: #D8E2DA;
+  --accent: #075E3B;
+  --on-accent: #ffffff;
+  --yellow: #FFC400;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0D1511;
+    --surface: #18231C;
+    --text: #F2F7F3;
+    --dim: #9DB3A5;
+    --border: #2A3A30;
+    --accent: #1FA36B;
+    --on-accent: #ffffff;
+  }
+}
+
+body { font-family: "Archivo", system-ui, sans-serif; }
+.font-display { font-family: "Archivo Black", "Archivo", sans-serif; }
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.5rem;
+  }
+}
