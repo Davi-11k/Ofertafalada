@@ -89,16 +89,16 @@ export function Plans({
           <div
             key={card.id}
             className={`rounded-3xl border-2 bg-[var(--surface)] p-5 shadow-sm ${
-              card.highlight ? "border-[#075E3B]" : "border-[var(--border)]"
+              card.highlight ? "border-[#062E25]" : "border-[var(--border)]"
             }`}
           >
             <div className="flex items-center gap-2">
-              <span className="rounded-xl bg-[#075E3B] p-2 text-white">
+              <span className="rounded-xl bg-[#062E25] p-2 text-white">
                 <Icon size={20} />
               </span>
               <h3 className="text-lg font-black">{card.name}</h3>
               {card.highlight && (
-                <span className="ml-auto rounded-full bg-[#FFC400] px-2 py-0.5 text-xs font-black text-[#1A1400]">
+                <span className="ml-auto rounded-full bg-[#C3F54A] px-2 py-0.5 text-xs font-black text-[#062E25]">
                   MAIS ESCOLHIDO
                 </span>
               )}
@@ -110,12 +110,12 @@ export function Plans({
             <ul className="mt-4 space-y-2 text-sm font-semibold">
               {card.features.map((f) => (
                 <li key={f} className="flex gap-2">
-                  <Check size={18} className="shrink-0 text-[#075E3B]" /> {f}
+                  <Check size={18} className="shrink-0 text-[#062E25]" /> {f}
                 </li>
               ))}
             </ul>
             {current ? (
-              <p className="mt-5 rounded-xl bg-[#E6F4EA] px-4 py-3 text-center font-black text-[#075E3B]">
+              <p className="mt-5 rounded-xl bg-[#DADAFF] px-4 py-3 text-center font-black text-[#062E25]">
                 Seu plano atual
                 {info && info.limit > 0
                   ? ` • ${info.usage.videos}/${info.limit} vídeos usados`
@@ -133,7 +133,7 @@ export function Plans({
                 href={card.checkout}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-5 block rounded-xl bg-[#075E3B] px-4 py-3 text-center font-black text-white"
+                className="mt-5 block rounded-xl bg-[#062E25] px-4 py-3 text-center font-black text-white"
               >
                 Assinar {card.name}
               </a>
