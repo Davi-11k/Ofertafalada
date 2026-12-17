@@ -51,14 +51,43 @@ export default async function Home() {
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl overflow-hidden rounded-[36px]" style={{ background: LILAC }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={ARTE_OFERTA_FALADA}
-          alt="Oferta Falada: seu folheto vira vídeo narrado, com locutor profissional, preço falado certinho, pronto para o Status e o Reels"
-          className="block w-full"
-        />
-        <div className="flex flex-wrap items-center justify-center gap-3 px-6 pb-10 pt-2">
+      <section className="mx-auto max-w-6xl rounded-[36px] px-6 py-14 sm:px-12" style={{ background: LILAC }}>
+        <div className="flex justify-center">
+          <Eyebrow>Para dono de comércio local</Eyebrow>
+        </div>
+        <h1
+          className="font-display mx-auto mt-6 max-w-4xl text-center text-6xl font-semibold leading-[1.02] sm:text-7xl"
+          style={{ color: FOREST }}
+        >
+          Seu folheto vira vídeo <em className="font-medium" style={{ color: "#136B54" }}>narrado</em> em segundos.
+        </h1>
+        <p className="mx-auto mt-6 max-w-2xl text-center text-xl leading-relaxed sm:text-2xl" style={{ color: "#33544A" }}>
+          Você já manda o encarte no WhatsApp dos clientes. Agora ele vira um vídeo de ofertas com locutor
+          profissional, pronto para o Status e para o Reels — sem gravar nada, sem contratar designer, sem perder
+          tempo.
+        </p>
+
+        {/* Espaço reservado para o vídeo VSL */}
+        <div
+          className="relative mx-auto mt-12 flex aspect-video w-full max-w-3xl flex-col items-center justify-center gap-4 overflow-hidden rounded-[28px] shadow-2xl ring-1 ring-black/10"
+          style={{ background: FOREST }}
+          aria-label="Espaço reservado para o vídeo de apresentação"
+        >
+          <span
+            className="flex h-20 w-20 items-center justify-center rounded-full shadow-lg"
+            style={{ background: LIME, color: FOREST }}
+          >
+            <Video size={36} />
+          </span>
+          <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
+            Vídeo de <em style={{ color: LIME }}>apresentação</em>
+          </p>
+          <p className="px-6 text-center font-medium" style={{ color: "#C9D8CE" }}>
+            Em breve: veja o OfertaFalada funcionando, do folheto ao vídeo narrado.
+          </p>
+        </div>
+
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/login"
             className="flex items-center gap-2 rounded-full px-8 py-4 text-lg font-bold text-white"
