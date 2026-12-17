@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       throw new HttpError(400, "Escreva o roteiro da locução.");
     }
 
-    const provider = (process.env.TTS_PROVIDER || "azure").toLowerCase();
+    const provider = (process.env.TTS_PROVIDER || "edge").toLowerCase();
     const cacheKey = createHash("sha256")
       .update(`fala-v2\n${provider}\n${style}\n${spoken}`)
       .digest("hex");

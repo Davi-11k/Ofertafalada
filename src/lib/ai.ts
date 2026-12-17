@@ -1,10 +1,16 @@
+import { createHash, randomUUID } from "node:crypto";
+import WebSocket from "ws";
 import { HttpError } from "./auth";
 
 /**
  * IA do produto, tudo por variável de ambiente (nenhuma chave no código):
  *   Leitura do folheto: AI_PROVIDER=gemini (padrão) | openai
- *   Locutor:            TTS_PROVIDER=gemini (padrão) | elevenlabs | openai
- * Padrão Gemini nos dois = uma chave só e o menor custo por vídeo.
+ *     O Gemini é responsável ÚNICA E EXCLUSIVAMENTE por ler o folheto
+ *     (produtos, preços e validade).
+ *   Locutor:            TTS_PROVIDER=edge (padrão) | azure | gemini |
+ *                       elevenlabs | openai
+ *     Padrão: vozes brasileiras da Microsoft pelo serviço gratuito de
+ *     leitura do Edge, sem conta e sem chave.
  */
 
 export interface FlyerOffer {
@@ -442,13 +448,142 @@ async function ttsAzure(script: string, style: VoiceStyle): Promise<NarrationAud
   };
 }
 
+/**
+ * Voz do locutor: vozes brasileiras da Microsoft pelo serviço gratuito de
+ * leitura em voz alta do Edge — sem conta Azure e sem chave (decisão do
+ * David). É um caminho não-oficial: se a Microsoft mudar as regras,
+ * TTS_PROVIDER=azure volta para a Azure Speech oficial com chave.
+ */
+const EDGE_TRUSTED_TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
+const EDGE_CHROMIUM_VERSION = "143.0.3650.75";
+
+function edgeSecMsGec(): string {
+  // SHA-256 do horário Windows (ticks de 100ns, arredondado a 5 minutos)
+  // concatenado com o token público do cliente Edge.
+  let ticks = Date.now() / 1000 + 11644473600;
+  ticks -= ticks % 300;
+  const ticksInt = BigInt(Math.round(ticks)) * BigInt(10_000_000);
+  return createHash("sha256")
+    .update(`${ticksInt.toString()}${EDGE_TRUSTED_TOKEN}`)
+    .digest("hex")
+    .toUpperCase();
+}
+
+async function ttsEdgeOnce(
+  script: string,
+  style: VoiceStyle,
+  endpoint: "bing" | "msedge",
+): Promise<NarrationAudio> {
+  const voices: Record<VoiceStyle, { name: string; rate: string; pitch: string }> = {
+    animado: { name: "pt-BR-AntonioNeural", rate: "+10%", pitch: "+4Hz" },
+    direto: { name: "pt-BR-FranciscaNeural", rate: "+6%", pitch: "+0Hz" },
+    serio: { name: "pt-BR-DonatoNeural", rate: "+2%", pitch: "-6Hz" },
+    empolgado: { name: "pt-BR-AntonioNeural", rate: "+16%", pitch: "+10Hz" },
+    calmo: { name: "pt-BR-ThalitaMultilingualNeural", rate: "-4%", pitch: "+0Hz" },
+  };
+  const v = voices[style];
+  const escapeXml = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  const connectionId = randomUUID().replace(/-/g, "");
+  const gec = edgeSecMsGec();
+  const url =
+    endpoint === "bing"
+      ? `wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=${EDGE_TRUSTED_TOKEN}&ConnectionId=${connectionId}&Sec-MS-GEC=${gec}&Sec-MS-GEC-Version=1-${EDGE_CHROMIUM_VERSION}`
+      : `wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?Ocp-Apim-Subscription-Key=${EDGE_TRUSTED_TOKEN}&ConnectionId=${connectionId}&Sec-MS-GEC=${gec}&Sec-MS-GEC-Version=1-${EDGE_CHROMIUM_VERSION}`;
+  const timestamp = new Date().toUTCString();
+  const config =
+    `X-Timestamp:${timestamp}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n` +
+    JSON.stringify({
+      context: {
+        synthesis: {
+          audio: {
+            metadataoptions: { sentenceBoundaryEnabled: false, wordBoundaryEnabled: false },
+            outputFormat: "audio-24khz-48kbitrate-mono-mp3",
+          },
+        },
+      },
+    });
+  const ssml =
+    `X-RequestId:${connectionId}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${timestamp}Z\r\nPath:ssml\r\n\r\n` +
+    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="pt-BR">` +
+    `<voice name="${v.name}"><prosody rate="${v.rate}" pitch="${v.pitch}">` +
+    `${escapeXml(script)}</prosody></voice></speak>`;
+
+  return new Promise<NarrationAudio>((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    const ws = new WebSocket(url, {
+      headers: {
+        Origin: "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold",
+        "User-Agent":
+          `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) ` +
+          `Chrome/${EDGE_CHROMIUM_VERSION.split(".")[0]}.0.0.0 Safari/537.36 Edg/${EDGE_CHROMIUM_VERSION.split(".")[0]}.0.0.0`,
+        Pragma: "no-cache",
+        "Cache-Control": "no-cache",
+        "Accept-Language": "pt-BR,pt;q=0.9",
+        Cookie: `muid=${randomUUID().replace(/-/g, "").toUpperCase()};`,
+      },
+    });
+    const timer = setTimeout(() => {
+      ws.terminate();
+      reject(new Error("edge tts timeout"));
+    }, 30_000);
+    ws.on("open", () => {
+      ws.send(config);
+      ws.send(ssml);
+    });
+    ws.on("message", (data: Buffer, isBinary: boolean) => {
+      if (isBinary) {
+        // Quadro binário: 2 bytes de tamanho do cabeçalho + cabeçalho + áudio.
+        const headerLen = data.readUInt16BE(0);
+        chunks.push(data.subarray(2 + headerLen));
+      } else if (data.toString().includes("Path:turn.end")) {
+        clearTimeout(timer);
+        ws.close();
+        const bytes = Buffer.concat(chunks);
+        if (bytes.length === 0) reject(new Error("edge tts empty audio"));
+        else resolve({ bytes, contentType: "audio/mpeg", extension: "mp3" });
+      }
+    });
+    ws.on("error", (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+    ws.on("close", () => {
+      clearTimeout(timer);
+      if (chunks.length > 0) {
+        resolve({
+          bytes: Buffer.concat(chunks),
+          contentType: "audio/mpeg",
+          extension: "mp3",
+        });
+      }
+    });
+  });
+}
+
+async function ttsEdge(script: string, style: VoiceStyle): Promise<NarrationAudio> {
+  try {
+    return await ttsEdgeOnce(script, style, "bing");
+  } catch (e) {
+    console.error("Edge TTS (bing)", e instanceof Error ? e.message : e);
+  }
+  try {
+    return await ttsEdgeOnce(script, style, "msedge");
+  } catch (e) {
+    console.error("Edge TTS (msedge)", e instanceof Error ? e.message : e);
+    throw new HttpError(502, "Não consegui gerar a voz do locutor agora. Toque em tentar de novo.");
+  }
+}
+
 export async function synthesizeNarration(
   script: string,
   style: VoiceStyle,
 ): Promise<NarrationAudio> {
-  const provider = (process.env.TTS_PROVIDER || "azure").toLowerCase();
+  const provider = (process.env.TTS_PROVIDER || "edge").toLowerCase();
   if (provider === "elevenlabs") return ttsElevenLabs(script, style);
   if (provider === "openai") return ttsOpenAI(script, style);
   if (provider === "gemini") return ttsGemini(script, style);
-  return ttsAzure(script, style);
+  if (provider === "azure") return ttsAzure(script, style);
+  return ttsEdge(script, style);
 }
