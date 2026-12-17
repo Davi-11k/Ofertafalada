@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, BadgeCheck, Check, Mic, Send, Sparkles, Video
 import { loadSettings } from "@/lib/auth";
 import { NICHES } from "@/lib/oferta";
 import { Plans } from "@/components/Plans";
+import { ARTE_OFERTA_FALADA } from "@/lib/arte";
 
 export const dynamic = "force-dynamic";
 
@@ -87,54 +88,14 @@ export default async function Home() {
             </p>
           </div>
 
-          {/* Mockup do vídeo de ofertas */}
-          <div className="relative mx-auto w-full max-w-[300px]">
-            <div
-              className="absolute -inset-6 rotate-6 rounded-[40px]"
-              style={{ background: LIME, opacity: 0.55 }}
-              aria-hidden
+          {/* Arte oficial enviada pelo David */}
+          <div className="relative">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={ARTE_OFERTA_FALADA}
+              alt="Oferta Falada: envie seu folheto, a IA identifica as ofertas e gera o vídeo com locução profissional para mais de 24 nichos"
+              className="w-full rounded-[28px] shadow-2xl ring-1 ring-black/10"
             />
-            <div className="relative overflow-hidden rounded-[32px] shadow-2xl" style={{ background: FOREST }}>
-              <div className="px-5 pb-6 pt-5 text-center">
-                <span
-                  className="inline-block rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest"
-                  style={{ background: LIME, color: FOREST }}
-                >
-                  Só até domingo
-                </span>
-                <p className="font-display mt-4 text-3xl font-semibold leading-tight text-white">
-                  Ofertas da <em style={{ color: LIME }}>semana</em>
-                </p>
-                <p className="mt-4 text-6xl" aria-hidden>
-                  🥩
-                </p>
-                <p className="mt-3 font-semibold text-white">Picanha bovina</p>
-                <p className="text-sm line-through" style={{ color: "#9DB3A5" }}>
-                  de R$ 69,90
-                </p>
-                <p className="font-display text-4xl font-bold" style={{ color: LIME }}>
-                  R$ 49,90<span className="text-base font-medium text-white"> o quilo</span>
-                </p>
-                <p
-                  className="mx-auto mt-5 flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-bold"
-                  style={{ background: LIME, color: FOREST }}
-                >
-                  <Mic size={16} /> Peça pelo WhatsApp
-                </p>
-              </div>
-            </div>
-            <p
-              className="absolute -left-8 top-8 -rotate-6 rounded-full bg-white px-3 py-1.5 text-xs font-bold shadow-lg"
-              style={{ color: FOREST }}
-            >
-              vídeo de 10s 🎬
-            </p>
-            <p
-              className="absolute -right-6 bottom-10 rotate-3 rounded-full bg-white px-3 py-1.5 text-xs font-bold shadow-lg"
-              style={{ color: FOREST }}
-            >
-              locutor de IA 🎙️
-            </p>
           </div>
         </div>
       </section>
