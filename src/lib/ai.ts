@@ -395,12 +395,60 @@ async function ttsOpenAI(script: string, style: VoiceStyle): Promise<NarrationAu
   };
 }
 
+/**
+ * Voz do locutor: Microsoft Azure Speech (camada gratuita de 500 mil
+ * caracteres/mês). O Gemini fica só com a leitura do folheto.
+ */
+async function ttsAzure(script: string, style: VoiceStyle): Promise<NarrationAudio> {
+  const key = process.env.AZURE_SPEECH_KEY;
+  const region = process.env.AZURE_SPEECH_REGION || "brazilsouth";
+  if (!key) throw new HttpError(503, "Locutor não configurado: falta AZURE_SPEECH_KEY.");
+  const voices: Record<VoiceStyle, { name: string; rate: string; pitch: string }> = {
+    animado: { name: "pt-BR-AntonioNeural", rate: "+10%", pitch: "+4%" },
+    direto: { name: "pt-BR-FranciscaNeural", rate: "+6%", pitch: "+0%" },
+    serio: { name: "pt-BR-DonatoNeural", rate: "+2%", pitch: "-4%" },
+    empolgado: { name: "pt-BR-AntonioNeural", rate: "+16%", pitch: "+8%" },
+    calmo: { name: "pt-BR-ThalitaMultilingualNeural", rate: "-4%", pitch: "+0%" },
+  };
+  const v = voices[style];
+  const escapeXml = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  const ssml =
+    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="pt-BR">` +
+    `<voice name="${v.name}"><prosody rate="${v.rate}" pitch="${v.pitch}">` +
+    `${escapeXml(script)}</prosody></voice></speak>`;
+  const res = await fetch(
+    `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/ssml+xml",
+        "Ocp-Apim-Subscription-Key": key,
+        "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3",
+        "User-Agent": "OfertaFalada",
+      },
+      body: ssml,
+    },
+  );
+  if (!res.ok) {
+    console.error("Azure TTS", res.status, await res.text().catch(() => ""));
+    throw new HttpError(502, "Não consegui gerar a voz do locutor agora. Toque em tentar de novo.");
+  }
+  return {
+    bytes: Buffer.from(await res.arrayBuffer()),
+    contentType: "audio/mpeg",
+    extension: "mp3",
+  };
+}
+
 export async function synthesizeNarration(
   script: string,
   style: VoiceStyle,
 ): Promise<NarrationAudio> {
-  const provider = (process.env.TTS_PROVIDER || "gemini").toLowerCase();
+  const provider = (process.env.TTS_PROVIDER || "azure").toLowerCase();
   if (provider === "elevenlabs") return ttsElevenLabs(script, style);
   if (provider === "openai") return ttsOpenAI(script, style);
-  return ttsGemini(script, style);
+  if (provider === "gemini") return ttsGemini(script, style);
+  return ttsAzure(script, style);
 }
